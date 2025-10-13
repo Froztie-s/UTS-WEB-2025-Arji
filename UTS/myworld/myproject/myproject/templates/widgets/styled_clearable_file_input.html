@@ -1,0 +1,18 @@
+<div class="file-control">
+  {% if widget.is_initial %}
+  <div class="file-current">
+    <span class="file-label">{{ widget.initial_text }}:</span>
+    <a href="{{ widget.value.url }}" target="_blank" rel="noopener" class="file-link">{{ widget.value.name }}</a>
+    {% if not widget.required %}
+    <label class="file-clear">
+      <input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}" />
+      {{ widget.clear_checkbox_label }}
+    </label>
+    {% endif %}
+  </div>
+  {% endif %}
+  <label class="file-upload">
+    <span class="upload-text">{{ widget.input_text }}</span>
+    <input type="{{ widget.type }}" name="{{ widget.name }}" {% include 'django/forms/widgets/attrs.html' %} />
+  </label>
+</div>

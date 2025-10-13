@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evaluasi Mentee - Coop Portal</title>
+    <link rel="stylesheet" href="{% static 'website/supervisor.css' %}" />
+  </head>
+  <body class="supervisor-page">
+    <div class="supervisor-shell">
+      <section class="supervisor-card supervisor-secondary">
+        <a class="supervisor-back" href="{% url 'supervisor-dashboard' %}">← Back to dashboard</a>
+        <header class="supervisor-header">
+          <div>
+            <h1>Evaluasi Magang</h1>
+            {% if student_profile %}
+            <p>Isi dan kirim penilaian untuk {{ student_profile.user.get_full_name|default:student_profile.user.username }}.</p>
+            {% endif %}
+          </div>
+        </header>
+
+        <div class="list-card">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Jenis</th>
+                <th>Status</th>
+                <th>Token evaluasi</th>
+                <th>Dikirim pada</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if evaluations %}
+              {% for item in evaluations %}
+              <tr>
+                <td>{{ item.kind }}</td>
+                <td>
+                  {% if item.submitted_at %}
+                  <span class="status-pill complete">Sudah diisi</span>
+                  {% else %}
+                  <span class="status-pill pending">Belum diisi</span>
+                  {% endif %}
+                </td>
+                <td>{{ item.token }}</td>
+                <td>
+                  {% if item.submitted_at %}
+                  {{ item.submitted_at|date:"d M Y H:i" }}
+                  {% else %}
+                  —
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+              {% else %}
+              <tr>
+                <td colspan="4" class="muted">Belum ada formulir evaluasi.</td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+          <p class="muted" style="margin-top:1rem;">Gunakan token untuk membuka formulir evaluasi yang dikirimkan oleh admin.</p>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

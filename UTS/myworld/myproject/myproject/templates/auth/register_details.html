@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Details • Coop Portal</title>
+    <link href="{% static 'website/auth.css' %}" rel="stylesheet" />
+  </head>
+  <body>
+    <main class="card">
+      <div class="card-head">
+        <div class="stack">
+          <div class="brand">Coop Portal</div>
+          <div class="sub">Complete your student profile</div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <p class="muted">Registering as: <strong>{{ email }}</strong></p>
+        <form method="post">
+          {% csrf_token %} {{ form.as_p }}
+          <button type="submit" class="btn">Complete registration</button>
+        </form>
+        <p>
+          <a href="{% url 'register' %}" class="btn-back"
+            >&larr; Back to registration</a
+          >
+        </p>
+      </div>
+
+      <div class="footer">
+        <span class="muted">© {% now "Y" %} Your University</span>
+      </div>
+    </main>
+  </body>
+</html>

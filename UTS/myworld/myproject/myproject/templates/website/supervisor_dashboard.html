@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard Supervisor - Coop Portal</title>
+    <link rel="stylesheet" href="{% static 'website/student.css' %}" />
+  </head>
+  <body class="student-dashboard">
+    <header class="page-header">
+      <div class="title-block">
+        <h1>Dashboard Supervisor</h1>
+        <p class="subtitle">
+          Selamat datang, {{ request.user.get_full_name|default:request.user.username }}.
+          {% if placement %}Anda membimbing {{ student_profile.user.get_full_name|default:student_profile.user.username }} di {{ placement.company }}.{% else %}Belum ada mahasiswa bimbingan terdaftar.{% endif %}
+        </p>
+      </div>
+      <div class="header-tools">
+        <div class="identity-badges">
+          <div class="badge">{{ request.user.get_full_name|default:request.user.username }}</div>
+          {% if placement %}
+          <div class="badge">{{ placement.company }}</div>
+          {% endif %}
+        </div>
+        <div class="logout-wrapper">
+          <form method="post" action="{% url 'logout' %}" class="logout-form">
+            {% csrf_token %}
+            <button type="submit" class="logout-button">Log out</button>
+          </form>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-content">
+      <section class="card quick-actions" id="supervisor-actions">
+        <header class="card-header">
+          <div>
+            <h2>Aksi cepat</h2>
+            <p>Pintasan untuk tugas evaluasi dan pemantauan laporan.</p>
+          </div>
+        </header>
+        <div class="action-card-grid">
+          {% for action in quick_actions %}
+          <a
+            href="{{ action.url }}"
+            class="action-card{% if action.disabled %} disabled{% endif %}"
+          >
+            <span class="action-title">{{ action.title }}</span>
+            <span class="action-desc">{{ action.description }}</span>
+          </a>
+          {% empty %}
+          <p class="muted">Tidak ada aksi saat ini.</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="card" id="assignments">
+        <header class="card-header">
+          <div>
+            <h2>Mentee</h2>
+            <p>Status evaluasi dan laporan mahasiswa bimbingan.</p>
+          </div>
+        </header>
+        <div class="table-wrapper">
+          <table class="status-table">
+            <thead>
+              <tr>
+                <th>Mahasiswa</th>
+                <th>Periode & Posisi</th>
+                <th>Laporan</th>
+                <th>Status Evaluasi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if assignments %}
+              {% for item in assignments %}
+              <tr>
+                <td class="task-cell">{{ item.student_name }}</td>
+                <td>
+                  <div class="info-text">{{ item.period }}</div>
+                  <div class="muted">{{ item.position }} @ {{ item.company }}</div>
+                </td>
+                <td>
+                  <div class="info-text">{{ item.report_status }}</div>
+                  <a class="btn-link" href="{{ item.reports_url }}">Lihat laporan</a>
+                </td>
+                <td>
+                  <div class="info-text">{{ item.evaluation_status }}</div>
+                  {% if item.evaluation_disabled %}
+                  <span class="muted">Menunggu</span>
+                  {% else %}
+                  <a class="btn-link" href="{{ item.evaluations_url }}">Isi evaluasi</a>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+              {% else %}
+              <tr>
+                <td colspan="4" class="muted">Belum ada mahasiswa bimbingan.</td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

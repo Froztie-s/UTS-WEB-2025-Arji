@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in • Coop Portal</title>
+    <link href="{% static 'website/auth.css' %}" rel="stylesheet" />
+  </head>
+  <body>
+    <main class="card">
+      <div class="card-head">
+        <img
+          class="logo"
+          src="{% static 'website/images/Logo-Universitas-Prasetiya-Mulya.png' %}"
+          alt="Logo"
+        />
+      </div>
+
+      <div class="card-body">
+        {# Display flash messages (e.g., successful registration) #}
+        {% if messages %}
+        <div class="messages">
+          {% for message in messages %}
+          <div class="msg {{ message.tags }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+        {% endif %} {% if form.non_field_errors %}
+        <div class="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <form method="post" novalidate>
+          {% csrf_token %} {% if request.GET.next %}
+          <input type="hidden" name="next" value="{{ request.GET.next }}" />
+          {% endif %}
+
+          <div class="form-row">
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }} {{ form.username.errors }}
+          </div>
+
+          <div class="form-row">
+            <label for="{{ form.password.id_for_label }}">Password</label>
+            {{ form.password }} {{ form.password.errors }}
+          </div>
+
+          <button type="submit" class="btn">Sign in</button>
+          <p class="muted">Forgot your password?</p>
+          <p class="muted">
+            New here? <a href="{% url 'register' %}">Register</a>
+          </p>
+        </form>
+      </div>
+    </main>
+  </body>
+</html>
+

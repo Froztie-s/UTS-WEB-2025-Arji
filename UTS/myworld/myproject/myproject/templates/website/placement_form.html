@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Form Deklarasi Magang - Coop Portal</title>
+    <link rel="stylesheet" href="{% static 'website/form-pages.css' %}" />
+  </head>
+  <body class="form-page-body">
+    <main class="form-shell">
+      <section class="form-card">
+        <a class="form-back" href="{% url 'student-dashboard' %}">← Back to dashboard</a>
+        <header class="form-card-header">
+          <h1>Deklarasi Magang</h1>
+          <p>Isi detail tempat magang yang telah Anda terima.</p>
+        </header>
+
+        {% if messages %}
+        <div class="messages">
+          {% for message in messages %}
+          <div class="message {{ message.tags|default:'info' }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" class="placement-form">
+          {% csrf_token %}
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="id_start_date">Periode mulai</label>
+              {{ form.start_date }}
+              {{ form.start_date.errors }}
+            </div>
+            <div class="form-row">
+              <label for="id_end_date">Periode selesai</label>
+              {{ form.end_date }}
+              {{ form.end_date.errors }}
+            </div>
+            <div class="form-row">
+              <label for="id_position">Posisi</label>
+              {{ form.position }}
+              {{ form.position.errors }}
+            </div>
+            <div class="form-row">
+              <label for="id_company">Nama perusahaan</label>
+              {{ form.company }}
+              {{ form.company.errors }}
+            </div>
+            <div class="form-row full">
+              <label for="id_address">Alamat perusahaan</label>
+              {{ form.address }}
+              {{ form.address.errors }}
+            </div>
+            <div class="form-row">
+              <label for="id_business_field">Bidang usaha perusahaan</label>
+              {{ form.business_field }}
+              {{ form.business_field.errors }}
+            </div>
+            <div class="form-row">
+              <label for="id_supervisor_name">Nama supervisor</label>
+              {{ form.supervisor_name }}
+              {{ form.supervisor_name.errors }}
+            </div>
+            <div class="form-row">
+              <label for="id_supervisor_email">Email supervisor</label>
+              {{ form.supervisor_email }}
+              {{ form.supervisor_email.errors }}
+            </div>
+            <div class="form-row">
+              <label for="id_supervisor_wa">Kontak WA supervisor (opsional)</label>
+              {{ form.supervisor_wa }}
+              {{ form.supervisor_wa.errors }}
+            </div>
+            <div class="form-row full">
+              <label for="id_acceptance_letter">Surat penerimaan magang</label>
+              {{ form.acceptance_letter }}
+              {% if placement and placement.acceptance_letter %}
+              <p class="muted">
+                File saat ini:
+                <a href="{{ placement.acceptance_letter.url }}" target="_blank" rel="noopener">Lihat surat</a>
+              </p>
+              {% endif %}
+              {{ form.acceptance_letter.errors }}
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn primary">Simpan informasi magang</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

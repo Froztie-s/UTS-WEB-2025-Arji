@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Dashboard - Coop Portal</title>
+    <link rel="stylesheet" href="{% static 'website/admin.css' %}" />
+  </head>
+  <body class="admin-dashboard">
+    <header class="page-header">
+      <div>
+        <h1>Coop Administration</h1>
+        <p class="subtitle">
+          Monitor student progress, evaluations, and communications from a single hub.
+        </p>
+      </div>
+      <div class="user-tools">
+        <div class="user-chip">Hello, {{ request.user.get_full_name|default:request.user.username }}</div>
+        <form method="post" action="{% url 'logout' %}" class="logout-form">
+          {% csrf_token %}
+          <button type="submit" class="logout-button">Log out</button>
+        </form>
+      </div>
+    </header>
+
+    <section class="metrics-grid">
+      <article class="metric">
+        <span class="metric-label">Registered students</span>
+        <span class="metric-value">{{ metrics.registered }}</span>
+      </article>
+      <article class="metric">
+        <span class="metric-label">Internship confirmed</span>
+        <span class="metric-value">{{ metrics.confirmed }}</span>
+      </article>
+      <article class="metric">
+        <span class="metric-label">Awaiting confirmation</span>
+        <span class="metric-value">{{ metrics.pending_confirmation }}</span>
+      </article>
+      <article class="metric">
+        <span class="metric-label">Awaiting evaluation</span>
+        <span class="metric-value">{{ metrics.awaiting_evaluation }}</span>
+      </article>
+      <article class="metric">
+        <span class="metric-label">Program completed</span>
+        <span class="metric-value">{{ metrics.completed }}</span>
+      </article>
+    </section>
+
+    <nav class="quick-nav">
+      <a href="#students">Students</a>
+      <a href="#certificates">Certificates</a>
+    </nav>
+
+    <main class="dashboard-content">
+      <section id="students" class="card">
+        <header class="card-header">
+          <div>
+            <h2>Students & Internship Status</h2>
+            <p>Filter quickly with your browser (Ctrl/Cmd + F) while the dedicated filters are being built.</p>
+          </div>
+        </header>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>NIM</th>
+                <th>Program</th>
+                <th>Batch</th>
+                <th>Internship period</th>
+                <th>Company</th>
+                <th>Supervisor</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in student_rows %}
+              <tr>
+                <td>
+                  <a href="{% url 'admin-student-detail' row.profile.user.id %}" class="student-link">
+                    <div class="stacked">
+                      <span class="primary">{{ row.profile.user.get_full_name|default:row.profile.user.username }}</span>
+                      <span class="secondary">{{ row.profile.outlook_email|default:row.profile.user.email }}</span>
+                    </div>
+                  </a>
+                </td>
+                <td>{{ row.profile.nim }}</td>
+                <td>{{ row.profile.program_studi }}</td>
+                <td>{{ row.profile.angkatan }}</td>
+                {% if row.placement %}
+                <td>{{ row.placement.start_date|date:'d M Y' }} - {{ row.placement.end_date|date:'d M Y' }}</td>
+                <td>
+                  <div class="stacked">
+                    <span class="primary">{{ row.placement.company }}</span>
+                    <span class="secondary">{{ row.placement.position }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="stacked">
+                    <span class="primary">{{ row.placement.supervisor_name }}</span>
+                    <span class="secondary">{{ row.placement.supervisor_email }}</span>
+                  </div>
+                </td>
+                {% else %}
+                <td>-</td>
+                <td>-</td>
+                <td>-</td>
+                {% endif %}
+                <td><span class="status-pill {{ row.status_class }}">{{ row.status_label }}</span></td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="8" class="empty">No students registered yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="certificates" class="card">
+        <header class="card-header">
+          <div>
+            <h2>Certificate Management</h2>
+            <p>Students eligible for certificate generation appear below.</p>
+          </div>
+        </header>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Company</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in incomplete_certificates %}
+              <tr>
+                <td>{{ row.profile.user.get_full_name|default:row.profile.user.username }}</td>
+                {% if row.placement %}
+                <td>{{ row.placement.company }}</td>
+                {% else %}
+                <td>-</td>
+                {% endif %}
+                <td>Awaiting certificate</td>
+                <td><button type="button" class="btn btn-outline certificate-generate" data-student="{{ row.profile.user.get_full_name|default:row.profile.user.username }}">Generate demo</button></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="empty">All confirmed students have certificates issued.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      document.querySelectorAll('.certificate-generate').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var student = this.dataset.student || 'this student';
+          alert('Demo only: certificate generated for ' + student + '.');
+        });
+      });
+    </script>
+  </body>
+</html>

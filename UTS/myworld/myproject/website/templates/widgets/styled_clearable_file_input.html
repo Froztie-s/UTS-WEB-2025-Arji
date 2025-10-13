@@ -1,0 +1,15 @@
+<div class="file-simple">
+  {% if widget.is_initial %}
+  <div class="file-existing">
+    <span class="file-existing-label">Dokumen saat ini:</span>
+    <a class="file-link" href="{{ widget.value.url }}" target="_blank" rel="noopener">{{ widget.value.name }}</a>
+  </div>
+  {% endif %}
+  <input type="{{ widget.type }}" name="{{ widget.name }}" {% include "django/forms/widgets/attrs.html" %} />
+  {% if widget.is_initial and not widget.required %}
+  <label class="file-clear-option" for="{{ widget.checkbox_id }}">
+    <input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}" />
+    {{ widget.clear_checkbox_label }}
+  </label>
+  {% endif %}
+</div>

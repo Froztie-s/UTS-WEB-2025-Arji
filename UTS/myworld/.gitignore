@@ -1,0 +1,25 @@
+# Keep project files; ignore only virtualenv and common junk
+
+# Virtualenv directories created by `python -m venv`
+Include/
+Lib/
+Scripts/
+pyvenv.cfg
+
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Django/SQLite artifacts (adjust if you want to track DB)
+db.sqlite3
+*.sqlite3
+media/
+staticfiles/
+
+# Environment and editor
+.env
+.venv/
+.idea/
+.vscode/
+*.log

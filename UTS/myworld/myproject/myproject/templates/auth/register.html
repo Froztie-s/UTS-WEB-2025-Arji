@@ -1,0 +1,35 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Register • Coop Portal</title>
+    <link href="{% static 'website/auth.css' %}" rel="stylesheet" />
+  </head>
+  <body>
+    <main class="card">
+      <div class="card-head">
+        <div class="stack">
+          <div class="brand">Coop Portal</div>
+          <div class="sub">Create an account</div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %} {{ form.as_p }}
+          <button type="submit" class="btn">Continue</button>
+        </form>
+        <p class="muted">
+          Already have an account? <a href="{% url 'login' %}">Sign in</a>
+        </p>
+      </div>
+
+      <div class="footer">
+        <span class="muted">© {% now "Y" %} Your University</span>
+        <a href="{% url 'login' %}">Need help?</a>
+      </div>
+    </main>
+  </body>
+</html>

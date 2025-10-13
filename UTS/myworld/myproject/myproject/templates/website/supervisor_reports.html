@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Laporan Bulanan Mentee - Coop Portal</title>
+    <link rel="stylesheet" href="{% static 'website/supervisor.css' %}" />
+  </head>
+  <body class="supervisor-page">
+    <div class="supervisor-shell">
+      <section class="supervisor-card supervisor-secondary">
+        <a class="supervisor-back" href="{% url 'supervisor-dashboard' %}">← Back to dashboard</a>
+        <header class="supervisor-header">
+          <div>
+            <h1>Laporan Bulanan</h1>
+            {% if student_profile %}
+            <p>
+              Laporan milik {{ student_profile.user.get_full_name|default:student_profile.user.username }}
+              pada perusahaan {{ placement.company }}.
+            </p>
+            {% endif %}
+          </div>
+        </header>
+
+        <div class="list-card">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Bulan</th>
+                <th>Profil perusahaan</th>
+                <th>Jobdesk</th>
+                <th>Suasana kerja</th>
+                <th>Pelajaran berguna</th>
+                <th>Kebutuhan tambahan</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if reports %}
+              {% for report in reports %}
+              <tr>
+                <td>{{ report.month|date:"M Y" }}</td>
+                <td>{{ report.company_profile|default:"-" }}</td>
+                <td>{{ report.jobdesk|default:"-" }}</td>
+                <td>{{ report.work_environment|default:"-" }}</td>
+                <td>{{ report.applied_lessons|default:"-" }}</td>
+                <td>{{ report.missing_lessons|default:"-" }}</td>
+              </tr>
+              {% endfor %}
+              {% else %}
+              <tr>
+                <td colspan="4" class="muted">
+                  Belum ada laporan bulanan yang dikumpulkan mahasiswa ini.
+                </td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

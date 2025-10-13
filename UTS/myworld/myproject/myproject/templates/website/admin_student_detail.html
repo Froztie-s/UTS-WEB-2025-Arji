@@ -1,0 +1,118 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Overview - Coop Portal</title>
+    <link rel="stylesheet" href="{% static 'website/admin.css' %}" />
+  </head>
+  <body class="admin-dashboard admin-student-detail">
+    <main class="admin-detail-shell">
+      <a class="detail-back" href="{% url 'admin-dashboard' %}">Back to dashboard</a>
+
+      <section class="detail-card profile-card">
+        <div class="profile-header">
+          <div>
+            <h1>{{ student.get_full_name|default:student.username }}</h1>
+            <p class="profile-subtitle profile-email">{{ student.email|default:"-" }}</p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-outline detail-generate"
+            data-student="{{ student.get_full_name|default:student.username }}"
+          >
+            Generate certificate
+          </button>
+        </div>
+        <dl class="profile-grid">
+          <div>
+            <dt>Role</dt>
+            <dd>{{ role_label }}</dd>
+          </div>
+          <div>
+            <dt>NIM</dt>
+            <dd>{{ student_profile.nim|default:"-" }}</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd class="profile-email">{{ student_profile.outlook_email|default:student.email|default:"-" }}</dd>
+          </div>
+          <div>
+            <dt>Program</dt>
+            <dd>{{ student_profile.program_studi|default:"-" }}</dd>
+          </div>
+          <div>
+            <dt>Batch</dt>
+            <dd>{{ student_profile.angkatan|default:"-" }}</dd>
+          </div>
+          <div>
+            <dt>Placement</dt>
+            <dd>
+              {% if placement %}
+              {{ placement.company }} &mdash; {{ placement.position }}
+              {% else %}
+              Belum ada penempatan
+              {% endif %}
+            </dd>
+          </div>
+        </dl>
+        <div class="profile-statuses">
+          <h2>Progress Status</h2>
+          <ul class="status-list">
+            {% for item in status_rows %}
+            <li>
+              <div class="status-list__header">
+                <span>{{ item.label }}</span>
+                <span class="status-pill {{ item.status_class }}">{{ item.status_label }}</span>
+              </div>
+              <p class="status-details">{{ item.details }}</p>
+              {% if item.extra %}
+              <p class="status-extra">{{ item.extra }}</p>
+              {% endif %}
+            </li>
+            {% empty %}
+            <li class="empty">Tidak ada data status.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </section>
+
+      <section class="detail-card reports-card">
+        <h2>Monthly Reports</h2>
+        {% if progress_reports %}
+        <table class="detail-table">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Summary</th>
+              <th>Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for report in progress_reports %}
+            <tr>
+              <td>{{ report.month|date:"M Y" }}</td>
+              <td>{{ report.summary|default:"-" }}</td>
+              <td>{{ report.updated_at|date:"d M Y H:i" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Belum ada laporan bulanan.</div>
+        {% endif %}
+      </section>
+    </main>
+
+    <script>
+      document.querySelectorAll('.detail-generate').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var student = this.dataset.student || 'this student';
+          alert('Demo only: certificate generated for ' + student + '.');
+        });
+      });
+    </script>
+  </body>
+</html>
+

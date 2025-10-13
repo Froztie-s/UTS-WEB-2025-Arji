@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Form Evaluasi - Coop Portal</title>
+    <link rel="stylesheet" href="{% static 'website/form-pages.css' %}" />
+    <link rel="stylesheet" href="{% static 'website/evaluation-table.css' %}" />
+  </head>
+  <body class="form-page-body">
+    <main class="form-shell">
+      <section class="form-card">
+        <a class="form-back" href="{% url 'supervisor-dashboard' %}">← Back to dashboard</a>
+        <header class="form-card-header">
+          <h1>Evaluasi UAS</h1>
+          {% if student_profile %}
+          <p>
+            Penilaian untuk {{ student_profile.user.get_full_name|default:student_profile.user.username }}
+            di {{ placement.company }}.
+          </p>
+          {% endif %}
+        </header>
+
+        {% if messages %}
+        <div class="messages">
+          {% for message in messages %}
+          <div class="message {{ message.tags|default:'info' }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" class="evaluation-form">
+          {% csrf_token %}
+          <div class="rating-table-wrapper">
+            <table class="rating-table">
+              <thead>
+                <tr>
+                  <th>Kriteria</th>
+                  {% for value,label in rating_choices %}
+                  <th>{{ value }}</th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in rating_rows %}
+                <tr>
+                  <td>{{ row.label }}</td>
+                  {% for value,label_choice in rating_choices %}
+                  <td>
+                    <input
+                      type="radio"
+                      name="{{ row.name }}"
+                      value="{{ value }}"
+                      id="{{ row.name }}_{{ value }}"
+                      {% if row.selected == value %}checked{% endif %}
+                    />
+                  </td>
+                  {% endfor %}
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="form-row">
+            <label for="id_feedback">Feedback</label>
+            {{ form.feedback }}
+          </div>
+          <div class="form-row">
+            <label for="id_strengths">Strengths</label>
+            {{ form.strengths }}
+          </div>
+          <div class="form-row">
+            <label for="id_improvement">Areas for Improvement</label>
+            {{ form.improvement }}
+          </div>
+          <div class="form-row">
+            <label for="id_goals">Goals</label>
+            {{ form.goals }}
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn primary">Kirim evaluasi</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>
